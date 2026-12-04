@@ -1,0 +1,198 @@
+# esp32-air-sensor — ESPHome configuration
+# Board : ESP32-C3 SuperMini Plus (carrier board v0.1, see docs/01-system-design.md)
+# Sensors: PMS7003 (UART), SGP41 (I2C 0x59), SHT40 (I2C 0x44)
+#
+#   cp secrets.example.yaml secrets.yaml   # fill in
+#   esphome run air-sensor.yaml            # first flash over USB-C, then OTA
+
+substitutions:
+  name: air-sensor
+  friendly_name: Air Sensor
+  # VOC Index thresholds for the status LED / "VOC High" flag
+  voc_warn: "150"
+  voc_high: "250"
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  on_boot:
+    priority: 200
+    then:
+      - switch.turn_on: pms_reset   # release PMS7003 RESET (active low)
+
+esp32:
+  board: esp32-c3-devkitm-1
+  variant: esp32c3
+  framework:
+    type: esp-idf
+
+logger:
+  # native USB-C console; leaves the UARTs free for the PMS7003
+  hardware_uart: USB_SERIAL_JTAG
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+    encryption:
+      key: !secret api_encryption_key
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # SuperMini 系で接続が不安定なときは送信出力を下げると安定することがある
+  # output_power: 8.5dB
+  ap:
+    ssid: "${name} fallback"
+    password: !secret fallback_password
+
+captive_portal:
+
+web_server:
+  port: 80
+  version: 3
+  ota: false   # firmware updates only via the encrypted esphome OTA
+
+# ---------------------------------------------------------------------------
+# Buses
+# ---------------------------------------------------------------------------
+i2c:
+  id: bus_i2c
+  sda: GPIO4
+  scl: GPIO3
+  frequency: 100kHz
+  scan: true
+
+uart:
+  id: pms_uart
+  tx_pin: GPIO6     # -> PMS7003 RX (pin 7)
+  rx_pin: GPIO7     # <- PMS7003 TX (pin 9)
+  baud_rate: 9600
+
+# ---------------------------------------------------------------------------
+# PMS7003 control lines
+# ---------------------------------------------------------------------------
+switch:
+  - platform: gpio
+    id: pms_reset
+    name: "PMS7003 Reset Released"
+    pin: GPIO5
+    restore_mode: ALWAYS_ON
+    internal: true
+  - platform: gpio
+    id: pms_set
+    name: "PMS7003 Fan"
+    icon: mdi:fan
+    pin: GPIO10       # high = measuring, low = sleep (fan/laser off)
+    restore_mode: RESTORE_DEFAULT_ON
+  - platform: template
+    id: led_indicator
+    name: "VOC LED Indicator"
+    icon: mdi:led-on
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    on_turn_off:
+      - light.turn_off: status_led
+
+# ---------------------------------------------------------------------------
+# Sensors
+# ---------------------------------------------------------------------------
+sensor:
+  - platform: pmsx003
+    uart_id: pms_uart
+    type: PMSX003         # PMS5003 / PMS7003 / PMSA003 share this protocol
+    pm_1_0:
+      name: "PM1.0"
+    pm_2_5:
+      name: "PM2.5"
+      id: pm25
+    pm_10_0:
+      name: "PM10"
+    pm_0_3um:
+      name: "Particles >0.3um"
+    pm_0_5um:
+      name: "Particles >0.5um"
+    pm_1_0um:
+      name: "Particles >1.0um"
+    update_interval: 60s  # sensor sleeps between reads (extends laser/fan life)
+
+  - platform: sht4x
+    address: 0x44
+    temperature:
+      name: "Temperature"
+      id: temp
+    humidity:
+      name: "Humidity"
+      id: hum
+    update_interval: 10s
+
+  - platform: sgp4x
+    voc_index:
+      name: "VOC Index"
+      id: voc
+    nox_index:
+      name: "NOx Index"
+      id: nox
+    compensation:
+      temperature_source: temp
+      humidity_source: hum
+    store_baseline: true
+    update_interval: 10s
+
+  - platform: wifi_signal
+    name: "WiFi Signal"
+    update_interval: 60s
+    entity_category: diagnostic
+
+  - platform: uptime
+    name: "Uptime"
+    entity_category: diagnostic
+
+binary_sensor:
+  - platform: template
+    name: "VOC High"
+    device_class: problem
+    lambda: |-
+      if (isnan(id(voc).state)) return {};
+      return id(voc).state >= ${voc_high};
+    filters:
+      - delayed_off: 5min
+
+# ---------------------------------------------------------------------------
+# On-board WS2812 (GPIO8) as an air-quality lamp
+# ---------------------------------------------------------------------------
+light:
+  - platform: esp32_rmt_led_strip
+    id: status_led
+    name: "Status LED"
+    pin:
+      number: GPIO8
+      ignore_strapping_warning: true   # on-board WS2812, by design
+    num_leds: 1
+    chipset: WS2812
+    channel_colors: GRB
+    default_transition_length: 1s
+    restore_mode: ALWAYS_OFF
+
+interval:
+  - interval: 10s
+    then:
+      - if:
+          condition:
+            switch.is_on: led_indicator
+          then:
+            - lambda: |-
+                float v = id(voc).state;
+                if (isnan(v)) return;
+                auto call = id(status_led).turn_on();
+                call.set_brightness(0.15);
+                if (v < ${voc_warn}) {
+                  call.set_rgb(0.0, 1.0, 0.0);      // green
+                } else if (v < ${voc_high}) {
+                  call.set_rgb(1.0, 0.55, 0.0);     // amber
+                } else {
+                  call.set_rgb(1.0, 0.0, 0.0);      // red
+                }
+                call.perform();

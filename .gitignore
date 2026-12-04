@@ -1,0 +1,20 @@
+# ESPHome
+firmware/esphome/secrets.yaml
+firmware/esphome/.esphome/
+.esphome/
+
+# KiCad
+*.kicad_prl
+fp-info-cache
+*-backups/
+*.bak
+_autosave-*
+\#auto_saved_files#
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS
+.DS_Store
