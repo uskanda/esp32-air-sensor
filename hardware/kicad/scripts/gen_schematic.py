@@ -81,7 +81,7 @@ def main():
     sch.paper = PageSettings(paperSize="A4")
     sch.titleBlock = TitleBlock()
     sch.titleBlock.title = "esp32-air-sensor carrier board"
-    sch.titleBlock.revision = "0.1"
+    sch.titleBlock.revision = "0.2"
     sch.titleBlock.company = "github.com/uskanda/esp32-air-sensor"
     sch.titleBlock.comments = {
         1: "Generated from hardware/kicad/scripts/netlist.py - edit that file, not this one",
@@ -152,10 +152,10 @@ def main():
     sch.libSymbols = list(used.values())
 
     notes = [
-        "GPIO: 3=SCL 4=SDA 5=PMS_RESET 6=UART TX->PMS RX 7=UART RX<-PMS TX 10=PMS_SET",
+        "GPIO: 3=SCL 4=SDA 5=UART RX<-PMS TX 6=UART TX->PMS RX 7=PMS_RESET 10=PMS_SET",
         "GPIO8 = on-board WS2812 (status), GPIO9 = BOOT. GPIO2/20/21 unused on purpose.",
         "PMS7003: 5 V supply, 3.3 V logic. J3 = native 1.27 mm 2x5 (F-F IDC ribbon).",
-        "J4 = PMS_ALT for adapter boards (RESET RX TX 5V GND SET), wired in parallel.",
+        "J4 = PMS_ALT for adapter boards (TX RX RESET 5V GND SET), wired in parallel.",
         "SGP41/SHT40 modules carry their own pull-ups; R1/R2 are DNP by default.",
     ]
     for i, line in enumerate(notes):

@@ -161,16 +161,16 @@ def silkscreen(board):
     sx = N.SUPERMINI_X + N.SUPERMINI_ROW_SPACING / 2
     add_text(board, "USB-C ^", sx, y0 + 1.2, 0.9)
     add_text(board, "ESP32-C3 SuperMini Plus", sx, 126.3, 0.8)
-    add_text(board, "J3 PMS7003", 146.6, 103.0, 0.8)
-    add_text(board, "1", 144.6, 105.5, 0.8)
-    add_text(board, "C1", 154.2, 118.8, 0.8)
-    add_text(board, "PMS ALT", 134.0, 119.2, 0.8)
-    add_text(board, "RST RX TX 5V G SET", 131.4, 110.35, 0.8, angle=270)
-    add_text(board, "J5 SGP41", 111.8, 133.6, 0.8)
-    add_text(board, "J6 SHT40", 123.3, 133.6, 0.8)
-    add_text(board, "J7 I2C", 134.8, 133.6, 0.8)
-    add_text(board, "3V3 G SCL SDA", 123.3, 138.3, 0.8)
-    add_text(board, "esp32-air-sensor carrier v0.1", 128.0, 124.4, 0.8,
+    add_text(board, "J3 PMS7003", 111.8, 102.4, 0.8)
+    add_text(board, "1", 111.9, 111.6, 0.8)
+    add_text(board, "C1", 101.8, 118.8, 0.8)
+    add_text(board, "PMS ALT", 122.0, 119.2, 0.8)
+    add_text(board, "TX RX RST 5V G SET", 124.6, 110.35, 0.8, angle=270)
+    add_text(board, "J5 SGP41", 144.2, 133.6, 0.8)
+    add_text(board, "J6 SHT40", 132.7, 133.6, 0.8)
+    add_text(board, "J7 I2C", 121.2, 133.6, 0.8)
+    add_text(board, "SDA SCL G 3V3", 132.7, 138.3, 0.8)
+    add_text(board, "esp32-air-sensor carrier v0.2", 128.0, 124.4, 0.8,
              layer=pcbnew.B_SilkS)
     add_text(board, "github.com/uskanda/esp32-air-sensor", 128.0, 126.2,
              0.8, layer=pcbnew.B_SilkS)

@@ -1,5 +1,5 @@
 # esp32-air-sensor — ESPHome configuration
-# Board : ESP32-C3 SuperMini Plus (carrier board v0.1, see docs/01-system-design.md)
+# Board : ESP32-C3 SuperMini Plus (carrier board v0.2, see docs/01-system-design.md)
 # Sensors: PMS7003 (UART), SGP41 (I2C 0x59), SHT40 (I2C 0x44)
 #
 #   cp secrets.example.yaml secrets.yaml   # fill in
@@ -68,7 +68,7 @@ i2c:
 uart:
   id: pms_uart
   tx_pin: GPIO6     # -> PMS7003 RX (pin 7)
-  rx_pin: GPIO7     # <- PMS7003 TX (pin 9)
+  rx_pin: GPIO5     # <- PMS7003 TX (pin 9)
   baud_rate: 9600
 
 # ---------------------------------------------------------------------------
@@ -78,7 +78,7 @@ switch:
   - platform: gpio
     id: pms_reset
     name: "PMS7003 Reset Released"
-    pin: GPIO5
+    pin: GPIO7
     restore_mode: ALWAYS_ON
     internal: true
   - platform: gpio

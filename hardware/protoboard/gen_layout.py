@@ -23,52 +23,55 @@ NET_COLOR = {
 
 # component pins: (col, row, label, net)
 PARTS = {
-    "J1 SuperMini L (socket)": [(4, r + 1, l, n) for r, (l, n) in enumerate([
+    # SuperMini, component side up, USB-C toward row 0 (checked on the real board)
+    "J2 SuperMini L (socket)": [(13, r + 1, l, n) for r, (l, n) in enumerate([
+        ("IO5", "PMS_TX"), ("IO6", "PMS_RX"), ("IO7", "PMS_RST"), ("IO8", None),
+        ("IO9", None), ("IO10", "PMS_SET"), ("IO20", None), ("IO21", None)])],
+    "J1 SuperMini R (socket)": [(19, r + 1, l, n) for r, (l, n) in enumerate([
         ("5V", "+5V"), ("GND", "GND"), ("3V3", "+3V3"), ("IO4", "SDA"), ("IO3", "SCL"),
         ("IO2", None), ("IO1", None), ("IO0", None)])],
-    "J2 SuperMini R (socket)": [(10, r + 1, l, n) for r, (l, n) in enumerate([
-        ("IO5", "PMS_RST"), ("IO6", "PMS_RX"), ("IO7", "PMS_TX"), ("IO8", None),
-        ("IO9", None), ("IO10", "PMS_SET"), ("IO20", None), ("IO21", None)])],
-    "J4 PMS (to PMS7003 via converter)": [(14 + i, 2, l, n) for i, (l, n) in enumerate([
-        ("RST", "PMS_RST"), ("RX", "PMS_RX"), ("TX", "PMS_TX"), ("5V", "+5V"),
+    # J4 pin 1 (TX of the sensor) is the rightmost pin
+    "J4 PMS (to PMS7003 via converter)": [(9 - i, 2, l, n) for i, (l, n) in enumerate([
+        ("TX", "PMS_TX"), ("RX", "PMS_RX"), ("RST", "PMS_RST"), ("5V", "+5V"),
         ("GND", "GND"), ("SET", "PMS_SET")])],
-    "J5 SGP41": [(2 + i, 15, l, n) for i, (l, n) in enumerate([
+    # sensor headers: pin 1 (3V3) is the rightmost pin, same as the PCB
+    "J5 SGP41": [(21 - i, 15, l, n) for i, (l, n) in enumerate([
         ("3V3", "+3V3"), ("GND", "GND"), ("SCL", "SCL"), ("SDA", "SDA")])],
-    "J6 SHT40": [(8 + i, 15, l, n) for i, (l, n) in enumerate([
+    "J6 SHT40": [(15 - i, 15, l, n) for i, (l, n) in enumerate([
         ("3V3", "+3V3"), ("GND", "GND"), ("SCL", "SCL"), ("SDA", "SDA")])],
-    "J7 I2C EXT": [(14 + i, 15, l, n) for i, (l, n) in enumerate([
+    "J7 I2C EXT": [(9 - i, 15, l, n) for i, (l, n) in enumerate([
         ("3V3", "+3V3"), ("GND", "GND"), ("SCL", "SCL"), ("SDA", "SDA")])],
-    "C1 100uF": [(20, 6, "+", "+5V"), (21, 6, "-", "GND")],
-    "C2 100nF": [(17, 6, "", "+5V"), (18, 6, "", "GND")],
-    "C3 10uF": [(1, 11, "+", "+3V3"), (2, 11, "-", "GND")],
-    "C4 100nF": [(1, 9, "", "+3V3"), (2, 9, "", "GND")],
+    "C1 100uF": [(3, 6, "+", "+5V"), (2, 6, "-", "GND")],
+    "C2 100nF": [(6, 6, "", "+5V"), (5, 6, "", "GND")],
+    "C3 10uF": [(22, 11, "+", "+3V3"), (21, 11, "-", "GND")],
+    "C4 100nF": [(22, 9, "", "+3V3"), (21, 9, "", "GND")],
 }
 
 # wires on the solder side: polylines of (col, row)
 WIRES = [
-    ("+5V", [(4, 1), (4, 0), (17, 0), (17, 2)]),
-    ("+5V", [(17, 2), (17, 4), (20, 4), (20, 6)]),
-    ("+5V", [(17, 4), (17, 6)]),
-    ("PMS_RST", [(10, 1), (14, 1), (14, 2)]),
-    ("PMS_RX", [(10, 2), (12, 2), (12, 3), (15, 3), (15, 2)]),
-    ("PMS_TX", [(10, 3), (11, 3), (11, 4), (16, 4), (16, 2)]),
-    ("PMS_SET", [(10, 6), (12, 6), (12, 7), (23, 7), (23, 3), (19, 3), (19, 2)]),
-    ("+3V3", [(4, 3), (1, 3), (1, 13), (14, 13), (14, 15)]),
-    ("+3V3", [(2, 13), (2, 15)]),
-    ("+3V3", [(8, 13), (8, 15)]),
-    ("SDA", [(4, 4), (6, 4), (6, 12), (17, 12), (17, 15)]),
-    ("SDA", [(5, 12), (5, 15)]),
-    ("SDA", [(11, 12), (11, 15)]),
-    ("SCL", [(4, 5), (7, 5), (7, 14), (16, 14), (16, 15)]),
-    ("SCL", [(4, 14), (7, 14)]),
-    ("SCL", [(4, 14), (4, 15)]),
-    ("SCL", [(10, 14), (10, 15)]),
-    ("GND", [(4, 2), (3, 2), (3, 17), (22, 17), (22, 1), (18, 1), (18, 2)]),
-    ("GND", [(3, 8), (2, 8), (2, 11)]),
-    ("GND", [(9, 17), (9, 15)]),
-    ("GND", [(15, 17), (15, 15)]),
-    ("GND", [(22, 6), (21, 6)]),
-    ("GND", [(22, 5), (18, 5), (18, 6)]),
+    ("+5V", [(19, 1), (19, 0), (6, 0), (6, 2)]),
+    ("+5V", [(6, 2), (6, 4), (3, 4), (3, 6)]),
+    ("+5V", [(6, 4), (6, 6)]),
+    ("PMS_TX", [(13, 1), (9, 1), (9, 2)]),
+    ("PMS_RX", [(13, 2), (11, 2), (11, 3), (8, 3), (8, 2)]),
+    ("PMS_RST", [(13, 3), (12, 3), (12, 4), (7, 4), (7, 2)]),
+    ("PMS_SET", [(13, 6), (11, 6), (11, 7), (0, 7), (0, 3), (4, 3), (4, 2)]),
+    ("+3V3", [(19, 3), (22, 3), (22, 13), (9, 13), (9, 15)]),
+    ("+3V3", [(21, 13), (21, 15)]),
+    ("+3V3", [(15, 13), (15, 15)]),
+    ("SDA", [(19, 4), (17, 4), (17, 12), (6, 12), (6, 15)]),
+    ("SDA", [(18, 12), (18, 15)]),
+    ("SDA", [(12, 12), (12, 15)]),
+    ("SCL", [(19, 5), (16, 5), (16, 14), (7, 14), (7, 15)]),
+    ("SCL", [(19, 14), (16, 14)]),
+    ("SCL", [(19, 14), (19, 15)]),
+    ("SCL", [(13, 14), (13, 15)]),
+    ("GND", [(19, 2), (20, 2), (20, 17), (1, 17), (1, 1), (5, 1), (5, 2)]),
+    ("GND", [(20, 8), (21, 8), (21, 11)]),
+    ("GND", [(14, 17), (14, 15)]),
+    ("GND", [(8, 17), (8, 15)]),
+    ("GND", [(1, 6), (2, 6)]),
+    ("GND", [(1, 5), (5, 5), (5, 6)]),
 ]
 
 
@@ -143,8 +146,8 @@ def main():
                 s.append(f'<text x="{x}" y="{y + 3}" font-size="7" text-anchor="middle" '
                          f'fill="white">{label}</text>')
     # SuperMini body outline (sits on J1/J2)
-    x0, y0 = xy(4, 1)
-    x1, y1 = xy(10, 8)
+    x0, y0 = xy(13, 1)
+    x1, y1 = xy(19, 8)
     s.append(f'<rect x="{x0 - 16}" y="{y0 - 26}" width="{x1 - x0 + 32}" height="{y1 - y0 + 48}" '
              f'fill="#d62728" fill-opacity="0.08" stroke="#d62728"/>')
     s.append(f'<text x="{(x0 + x1) / 2}" y="{y0 - 30}" font-size="11" text-anchor="middle" '

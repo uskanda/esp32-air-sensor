@@ -47,7 +47,7 @@ standoff_h = 4.0;
 pcb_t = 1.6;
 // USB-C of the SuperMini: centre offset from the PCB's left (-X) edge, and
 // height of its centre above the PCB top (8.5 socket + 1.0 module + 1.6)
-usb_x_on_pcb = 18.62;
+usb_x_on_pcb = 37.38;        // PCB left edge -> USB-C centre (SuperMini centre)
 usb_z_above_pcb = 11.1;
 usb_hole = [12.0, 7.5];      // fits most USB-C plug overmolds
 

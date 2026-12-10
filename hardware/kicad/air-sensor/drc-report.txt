@@ -1,58 +1,58 @@
 ** Drc report for /home/claude/esp32-air-sensor/hardware/kicad/air-sensor/air-sensor.kicad_pcb **
-** Created on 2026-12-04 21:25:55 **
+** Created on 2026-12-10 21:42:26 **
 
 ** Found 17 DRC violations **
 [lib_footprint_issues]: The current configuration does not include the library 'MountingHole'.
     Local override; Severity: warning
-    @(103.0000 mm, 137.0000 mm): Footprint H3
-[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_THT'.
-    Local override; Severity: warning
-    @(104.5000 mm, 126.0000 mm): Footprint C3
-[lib_footprint_issues]: The current configuration does not include the library 'Connector_PinHeader_2.54mm'.
-    Local override; Severity: warning
-    @(119.5000 mm, 135.5000 mm): Footprint J6
-[lib_footprint_issues]: The current configuration does not include the library 'MountingHole'.
-    Local override; Severity: warning
-    @(153.0000 mm, 137.0000 mm): Footprint H4
+    @(103.0000 mm, 103.0000 mm): Footprint H1
 [lib_footprint_issues]: The current configuration does not include the library 'Connector_PinHeader_1.27mm'.
     Local override; Severity: warning
-    @(146.0000 mm, 105.5000 mm): Footprint J3
+    @(110.0000 mm, 110.5800 mm): Footprint J3
 [lib_footprint_issues]: The current configuration does not include the library 'Capacitor_THT'.
     Local override; Severity: warning
-    @(104.5000 mm, 120.0000 mm): Footprint C4
+    @(115.5000 mm, 113.5000 mm): Footprint C2
+[lib_footprint_issues]: The current configuration does not include the library 'Connector_PinSocket_2.54mm'.
+    Local override; Severity: warning
+    @(129.7600 mm, 104.0000 mm): Footprint J2
 [lib_footprint_issues]: The current configuration does not include the library 'Connector_PinHeader_2.54mm'.
     Local override; Severity: warning
-    @(131.0000 mm, 135.5000 mm): Footprint J7
-[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_THT'.
+    @(136.5000 mm, 135.5000 mm): Footprint J6
+[lib_footprint_issues]: The current configuration does not include the library 'Connector_PinSocket_2.54mm'.
     Local override; Severity: warning
-    @(151.5000 mm, 114.0000 mm): Footprint C1
+    @(145.0000 mm, 104.0000 mm): Footprint J1
 [lib_footprint_issues]: The current configuration does not include the library 'Resistor_THT'.
     Local override; Severity: warning
-    @(141.5000 mm, 128.5000 mm): Footprint R1
+    @(114.5000 mm, 128.5000 mm): Footprint R1
 [lib_footprint_issues]: The current configuration does not include the library 'Capacitor_THT'.
     Local override; Severity: warning
-    @(140.5000 mm, 113.5000 mm): Footprint C2
-[lib_footprint_issues]: The current configuration does not include the library 'Connector_PinSocket_2.54mm'.
-    Local override; Severity: warning
-    @(126.2400 mm, 104.0000 mm): Footprint J2
+    @(104.5000 mm, 114.0000 mm): Footprint C1
 [lib_footprint_issues]: The current configuration does not include the library 'Connector_PinHeader_2.54mm'.
     Local override; Severity: warning
-    @(134.0000 mm, 104.0000 mm): Footprint J4
-[lib_footprint_issues]: The current configuration does not include the library 'Connector_PinSocket_2.54mm'.
-    Local override; Severity: warning
-    @(111.0000 mm, 104.0000 mm): Footprint J1
+    @(122.0000 mm, 104.0000 mm): Footprint J4
 [lib_footprint_issues]: The current configuration does not include the library 'MountingHole'.
     Local override; Severity: warning
-    @(103.0000 mm, 103.0000 mm): Footprint H1
-[lib_footprint_issues]: The current configuration does not include the library 'Resistor_THT'.
-    Local override; Severity: warning
-    @(141.5000 mm, 134.5000 mm): Footprint R2
+    @(103.0000 mm, 137.0000 mm): Footprint H3
 [lib_footprint_issues]: The current configuration does not include the library 'MountingHole'.
     Local override; Severity: warning
     @(153.0000 mm, 103.0000 mm): Footprint H2
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_THT'.
+    Local override; Severity: warning
+    @(114.5000 mm, 134.5000 mm): Footprint R2
 [lib_footprint_issues]: The current configuration does not include the library 'Connector_PinHeader_2.54mm'.
     Local override; Severity: warning
-    @(108.0000 mm, 135.5000 mm): Footprint J5
+    @(125.0000 mm, 135.5000 mm): Footprint J7
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_THT'.
+    Local override; Severity: warning
+    @(151.5000 mm, 120.0000 mm): Footprint C4
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_THT'.
+    Local override; Severity: warning
+    @(151.5000 mm, 126.0000 mm): Footprint C3
+[lib_footprint_issues]: The current configuration does not include the library 'Connector_PinHeader_2.54mm'.
+    Local override; Severity: warning
+    @(148.0000 mm, 135.5000 mm): Footprint J5
+[lib_footprint_issues]: The current configuration does not include the library 'MountingHole'.
+    Local override; Severity: warning
+    @(153.0000 mm, 137.0000 mm): Footprint H4
 
 ** Found 0 unconnected pads **
 

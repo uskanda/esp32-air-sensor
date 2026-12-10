@@ -14,59 +14,64 @@ BOARD_X0, BOARD_Y0 = 100.0, 100.0      # top-left corner
 BOARD_W, BOARD_H = 56.0, 40.0          # outline size
 CORNER_R = 2.0
 
-# ESP32-C3 SuperMini Plus: two 1x8 rows, 2.54 mm pitch, USB-C toward the top
-# edge. Row spacing assumed 15.24 mm (0.6"). MEASURE YOUR BOARD before ordering.
+# ESP32-C3 SuperMini Plus, component side up, USB-C toward the top edge
+# (checked against the real board, 2026-12-10):
+#   left row  (J2): GPIO5 GPIO6 GPIO7 GPIO8 GPIO9 GPIO10 GPIO20 GPIO21
+#   right row (J1): 5V GND 3V3 GPIO4 GPIO3 GPIO2 GPIO1 GPIO0
+# Row spacing 15.24 mm (0.6"), consistent with a photo; confirm with calipers.
 SUPERMINI_ROW_SPACING = 15.24
-SUPERMINI_X = 111.0                    # left row (J1) column
-SUPERMINI_Y = 104.0                    # pin 1 row (5V / GPIO5)
+SUPERMINI_X = 129.76                   # left row (J2) column
+SUPERMINI_Y = 104.0                    # pin 1 row (GPIO5 / 5V)
 
 FP = "/usr/share/kicad/footprints"
 
 # ref: (symbol lib_id, value, footprint lib, footprint name, (x, y, rot))
 PARTS = {
-    # SuperMini left row (USB-C up): 5V GND 3V3 IO4 IO3 IO2 IO1 IO0
-    "J1": ("Connector_Generic:Conn_01x08", "SuperMini_L",
-           "Connector_PinSocket_2.54mm", "PinSocket_1x08_P2.54mm_Vertical",
-           (SUPERMINI_X, SUPERMINI_Y, 0)),
-    # SuperMini right row (USB-C up): IO5 IO6 IO7 IO8 IO9 IO10 IO20 IO21
-    "J2": ("Connector_Generic:Conn_01x08", "SuperMini_R",
+    # SuperMini right row: 5V GND 3V3 IO4 IO3 IO2 IO1 IO0
+    "J1": ("Connector_Generic:Conn_01x08", "SuperMini_R",
            "Connector_PinSocket_2.54mm", "PinSocket_1x08_P2.54mm_Vertical",
            (SUPERMINI_X + SUPERMINI_ROW_SPACING, SUPERMINI_Y, 0)),
-    # PMS7003 native connector (1.27 mm 2x5) - use a 2x5 1.27 mm F-F IDC ribbon
+    # SuperMini left row: IO5 IO6 IO7 IO8 IO9 IO10 IO20 IO21
+    "J2": ("Connector_Generic:Conn_01x08", "SuperMini_L",
+           "Connector_PinSocket_2.54mm", "PinSocket_1x08_P2.54mm_Vertical",
+           (SUPERMINI_X, SUPERMINI_Y, 0)),
+    # PMS7003 native connector (1.27 mm 2x5) - use a 2x5 1.27 mm F-F IDC ribbon.
+    # Rotated 180 deg: pin 1 is bottom-right, odd pins face J4.
     "J3": ("Connector_Generic:Conn_02x05_Odd_Even", "PMS7003",
            "Connector_PinHeader_1.27mm", "PinHeader_2x05_P1.27mm_Vertical",
-           (146.0, 105.5, 0)),
+           (110.0, 110.58, 180)),
     # Alternative PMS connector (adapter boards / Dupont), pass-through of the
-    # J2 -> J3 tracks. Order: RESET RX TX 5V GND SET
+    # J2 -> J3 tracks. Order: TX(sensor) RX(sensor) RESET 5V GND SET
     "J4": ("Connector_Generic:Conn_01x06", "PMS_ALT",
            "Connector_PinHeader_2.54mm", "PinHeader_1x06_P2.54mm_Vertical",
-           (134.0, 104.0, 0)),
-    # Sensor-head cables and spare I2C. Order: 3V3 GND SCL SDA
+           (122.0, 104.0, 0)),
+    # Sensor-head cables and spare I2C. Pin 1..4 = 3V3 GND SCL SDA, pin 1 on
+    # the right (rotated 270 deg -> pins run toward -X)
     "J5": ("Connector_Generic:Conn_01x04", "SGP41",
            "Connector_PinHeader_2.54mm", "PinHeader_1x04_P2.54mm_Vertical",
-           (108.0, 135.5, 90)),
+           (148.0, 135.5, 270)),
     "J6": ("Connector_Generic:Conn_01x04", "SHT40",
            "Connector_PinHeader_2.54mm", "PinHeader_1x04_P2.54mm_Vertical",
-           (119.5, 135.5, 90)),
+           (136.5, 135.5, 270)),
     "J7": ("Connector_Generic:Conn_01x04", "I2C_EXT",
            "Connector_PinHeader_2.54mm", "PinHeader_1x04_P2.54mm_Vertical",
-           (131.0, 135.5, 90)),
+           (125.0, 135.5, 270)),
     # Decoupling
     "C1": ("Device:C_Polarized", "100uF/10V",
-           "Capacitor_THT", "CP_Radial_D6.3mm_P2.50mm", (151.5, 114.0, 270)),
+           "Capacitor_THT", "CP_Radial_D6.3mm_P2.50mm", (104.5, 114.0, 270)),
     "C2": ("Device:C", "100nF",
-           "Capacitor_THT", "C_Disc_D3.0mm_W1.6mm_P2.50mm", (140.5, 113.5, 0)),
+           "Capacitor_THT", "C_Disc_D3.0mm_W1.6mm_P2.50mm", (115.5, 113.5, 180)),
     "C3": ("Device:C_Polarized", "10uF/10V",
-           "Capacitor_THT", "CP_Radial_D5.0mm_P2.00mm", (104.5, 126.0, 0)),
+           "Capacitor_THT", "CP_Radial_D5.0mm_P2.00mm", (151.5, 126.0, 180)),
     "C4": ("Device:C", "100nF",
-           "Capacitor_THT", "C_Disc_D3.0mm_W1.6mm_P2.50mm", (104.5, 120.0, 0)),
+           "Capacitor_THT", "C_Disc_D3.0mm_W1.6mm_P2.50mm", (151.5, 120.0, 180)),
     # Optional I2C pull-ups (DNP: the breakout modules already carry pull-ups)
     "R1": ("Device:R", "4.7k DNP",
            "Resistor_THT", "R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
-           (141.5, 128.5, 0)),
+           (114.5, 128.5, 180)),
     "R2": ("Device:R", "4.7k DNP",
            "Resistor_THT", "R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal",
-           (141.5, 134.5, 0)),
+           (114.5, 134.5, 180)),
 }
 
 MOUNTING_HOLES = [  # M2 plated (tied to GND), 3 mm from each edge
@@ -78,9 +83,9 @@ MOUNTING_HOLES = [  # M2 plated (tied to GND), 3 mm from each edge
 
 # ---------------------------------------------------------------------------
 # GPIO assignment (ESP32-C3)
-#   GPIO3  I2C SCL           GPIO4  I2C SDA
-#   GPIO5  PMS RESET (low)   GPIO6  UART TX -> PMS RX
-#   GPIO7  UART RX <- PMS TX GPIO10 PMS SET (low = sleep)
+#   GPIO3  I2C SCL             GPIO4  I2C SDA
+#   GPIO5  UART RX <- PMS TX   GPIO6  UART TX -> PMS RX
+#   GPIO7  PMS RESET (low)     GPIO10 PMS SET (low = sleep)
 #   GPIO8  on-board WS2812 (status LED)   GPIO9  BOOT button
 #   GPIO2 (strapping), GPIO20/21 (UART0 boot log) are intentionally unused.
 # ---------------------------------------------------------------------------
@@ -94,23 +99,23 @@ NETS = {
              ("C3", "1"), ("C4", "1"), ("R1", "1"), ("R2", "1")],
     "I2C_SDA": [("J1", "4"), ("J5", "4"), ("J6", "4"), ("J7", "4"), ("R1", "2")],
     "I2C_SCL": [("J1", "5"), ("J5", "3"), ("J6", "3"), ("J7", "3"), ("R2", "2")],
-    "PMS_RESET": [("J2", "1"), ("J4", "1"), ("J3", "5")],
+    # sensor TX -> ESP RX (GPIO5)
+    "PMS_TX": [("J2", "1"), ("J4", "1"), ("J3", "9")],
     # ESP TX (GPIO6) -> sensor RX
     "PMS_RX": [("J2", "2"), ("J4", "2"), ("J3", "7")],
-    # sensor TX -> ESP RX (GPIO7)
-    "PMS_TX": [("J2", "3"), ("J4", "3"), ("J3", "9")],
+    "PMS_RESET": [("J2", "3"), ("J4", "3"), ("J3", "5")],
     "PMS_SET": [("J2", "6"), ("J4", "6"), ("J3", "10")],
 }
 
 PIN_LABELS = {
     "J1": {"1": "5V", "2": "GND", "3": "3V3", "4": "GPIO4 SDA", "5": "GPIO3 SCL",
            "6": "GPIO2", "7": "GPIO1", "8": "GPIO0"},
-    "J2": {"1": "GPIO5 PMS_RST", "2": "GPIO6 U_TX", "3": "GPIO7 U_RX",
+    "J2": {"1": "GPIO5 U_RX", "2": "GPIO6 U_TX", "3": "GPIO7 PMS_RST",
            "4": "GPIO8 WS2812", "5": "GPIO9 BOOT", "6": "GPIO10 PMS_SET",
            "7": "GPIO20", "8": "GPIO21"},
     "J3": {"1": "VCC", "2": "VCC", "3": "GND", "4": "GND", "5": "RESET",
            "6": "NC", "7": "RX", "8": "NC", "9": "TX", "10": "SET"},
-    "J4": {"1": "RESET", "2": "RX(sensor)", "3": "TX(sensor)", "4": "5V",
+    "J4": {"1": "TX(sensor)", "2": "RX(sensor)", "3": "RESET", "4": "5V",
            "5": "GND", "6": "SET"},
     "J5": {"1": "3V3", "2": "GND", "3": "SCL", "4": "SDA"},
     "J6": {"1": "3V3", "2": "GND", "3": "SCL", "4": "SDA"},
@@ -124,49 +129,50 @@ W_PWR, W_SIG = 0.6, 0.4
 SDA_BUS_Y, SCL_BUS_Y, V33_BUS_Y = 130.5, 132.5, 128.5
 
 ROUTES = [
-    # +5V on B.Cu along the top edge
-    ("+5V", "B.Cu", W_PWR, [(111.0, 104.0), (111.0, 101.6), (149.5, 101.6),
-                            (149.5, 114.0), (151.5, 114.0)]),
-    ("+5V", "B.Cu", W_PWR, [(146.0, 101.6), (146.0, 105.5), (147.27, 105.5)]),
-    ("+5V", "B.Cu", W_PWR, [(137.0, 101.6), (137.0, 113.5), (140.5, 113.5)]),
-    ("+5V", "B.Cu", W_PWR, [(137.0, 111.62), (134.0, 111.62)]),
+    # +5V on B.Cu along the top edge: J1.1 -> C1, J3, C2, J4
+    ("+5V", "B.Cu", W_PWR, [(145.0, 104.0), (145.0, 101.6), (106.5, 101.6),
+                            (106.5, 114.0), (104.5, 114.0)]),
+    ("+5V", "B.Cu", W_PWR, [(106.5, 110.58), (110.0, 110.58)]),
+    ("+5V", "B.Cu", W_PWR, [(119.0, 101.6), (119.0, 113.5), (115.5, 113.5)]),
+    ("+5V", "B.Cu", W_PWR, [(119.0, 111.62), (122.0, 111.62)]),
     # PMS signals on F.Cu: J2 -> J4 (pass-through) -> J3
-    ("PMS_RESET", "F.Cu", W_SIG, [(126.24, 104.0), (143.0, 104.0),
-                                  (143.0, 108.04), (146.0, 108.04)]),
-    ("PMS_RX", "F.Cu", W_SIG, [(126.24, 106.54), (141.5, 106.54),
-                               (141.5, 109.31), (146.0, 109.31)]),
-    ("PMS_TX", "F.Cu", W_SIG, [(126.24, 109.08), (140.0, 109.08),
-                               (140.0, 110.58), (146.0, 110.58)]),
-    ("PMS_SET", "F.Cu", W_SIG, [(126.24, 116.7), (147.27, 116.7),
-                                (147.27, 110.58)]),
+    ("PMS_TX", "F.Cu", W_SIG, [(129.76, 104.0), (113.5, 104.0),
+                               (113.5, 105.5), (110.0, 105.5)]),
+    ("PMS_RX", "F.Cu", W_SIG, [(129.76, 106.54), (115.0, 106.54),
+                               (115.0, 106.77), (110.0, 106.77)]),
+    ("PMS_RESET", "F.Cu", W_SIG, [(129.76, 109.08), (116.5, 109.08),
+                                  (116.5, 108.04), (110.0, 108.04)]),
+    ("PMS_SET", "F.Cu", W_SIG, [(129.76, 116.7), (107.0, 116.7),
+                                (107.0, 103.5), (108.73, 103.5),
+                                (108.73, 105.5)]),
     # +3V3 on F.Cu: J1.3 -> C4 -> C3 -> bus -> sensor headers / pull-ups
-    ("+3V3", "F.Cu", W_PWR, [(111.0, 109.08), (104.5, 109.08), (104.5, 120.0)]),
-    ("+3V3", "F.Cu", W_PWR, [(104.5, 120.0), (104.5, 126.0),
-                             (104.5, V33_BUS_Y), (141.5, V33_BUS_Y)]),
-    ("+3V3", "F.Cu", W_PWR, [(141.5, V33_BUS_Y), (141.5, 134.5)]),
-    ("+3V3", "F.Cu", W_PWR, [(108.0, V33_BUS_Y), (108.0, 135.5)]),
-    ("+3V3", "F.Cu", W_PWR, [(119.5, V33_BUS_Y), (119.5, 135.5)]),
-    ("+3V3", "F.Cu", W_PWR, [(131.0, V33_BUS_Y), (131.0, 135.5)]),
+    ("+3V3", "F.Cu", W_PWR, [(145.0, 109.08), (151.5, 109.08), (151.5, 120.0)]),
+    ("+3V3", "F.Cu", W_PWR, [(151.5, 120.0), (151.5, 126.0),
+                             (151.5, V33_BUS_Y), (114.5, V33_BUS_Y)]),
+    ("+3V3", "F.Cu", W_PWR, [(114.5, V33_BUS_Y), (114.5, 134.5)]),
+    ("+3V3", "F.Cu", W_PWR, [(148.0, V33_BUS_Y), (148.0, 135.5)]),
+    ("+3V3", "F.Cu", W_PWR, [(136.5, V33_BUS_Y), (136.5, 135.5)]),
+    ("+3V3", "F.Cu", W_PWR, [(125.0, V33_BUS_Y), (125.0, 135.5)]),
     # I2C SDA: B.Cu bus, F.Cu stubs to the headers
-    ("I2C_SDA", "B.Cu", W_SIG, [(111.0, 111.62), (115.62, 111.62),
-                                (115.62, SDA_BUS_Y), (149.12, SDA_BUS_Y),
-                                (149.12, 128.5)]),
-    ("I2C_SDA", "F.Cu", W_SIG, [(115.62, SDA_BUS_Y), (115.62, 135.5)]),
-    ("I2C_SDA", "F.Cu", W_SIG, [(127.12, SDA_BUS_Y), (127.12, 135.5)]),
-    ("I2C_SDA", "F.Cu", W_SIG, [(138.62, SDA_BUS_Y), (138.62, 135.5)]),
+    ("I2C_SDA", "B.Cu", W_SIG, [(145.0, 111.62), (140.38, 111.62),
+                                (140.38, SDA_BUS_Y), (106.88, SDA_BUS_Y),
+                                (106.88, 128.5)]),
+    ("I2C_SDA", "F.Cu", W_SIG, [(140.38, SDA_BUS_Y), (140.38, 135.5)]),
+    ("I2C_SDA", "F.Cu", W_SIG, [(128.88, SDA_BUS_Y), (128.88, 135.5)]),
+    ("I2C_SDA", "F.Cu", W_SIG, [(117.38, SDA_BUS_Y), (117.38, 135.5)]),
     # I2C SCL: B.Cu bus and stubs
-    ("I2C_SCL", "B.Cu", W_SIG, [(111.0, 114.16), (113.08, 114.16),
-                                (113.08, 135.5)]),
-    ("I2C_SCL", "B.Cu", W_SIG, [(113.08, SCL_BUS_Y), (149.12, SCL_BUS_Y),
-                                (149.12, 134.5)]),
-    ("I2C_SCL", "B.Cu", W_SIG, [(124.58, SCL_BUS_Y), (124.58, 135.5)]),
-    ("I2C_SCL", "B.Cu", W_SIG, [(136.08, SCL_BUS_Y), (136.08, 135.5)]),
+    ("I2C_SCL", "B.Cu", W_SIG, [(145.0, 114.16), (142.92, 114.16),
+                                (142.92, 135.5)]),
+    ("I2C_SCL", "B.Cu", W_SIG, [(142.92, SCL_BUS_Y), (106.88, SCL_BUS_Y),
+                                (106.88, 134.5)]),
+    ("I2C_SCL", "B.Cu", W_SIG, [(131.42, SCL_BUS_Y), (131.42, 135.5)]),
+    ("I2C_SCL", "B.Cu", W_SIG, [(119.92, SCL_BUS_Y), (119.92, 135.5)]),
 ]
 
 VIAS = [  # (net, x, y)
-    ("I2C_SDA", 115.62, SDA_BUS_Y),
-    ("I2C_SDA", 127.12, SDA_BUS_Y),
-    ("I2C_SDA", 138.62, SDA_BUS_Y),
+    ("I2C_SDA", 140.38, SDA_BUS_Y),
+    ("I2C_SDA", 128.88, SDA_BUS_Y),
+    ("I2C_SDA", 117.38, SDA_BUS_Y),
 ]
 
 
