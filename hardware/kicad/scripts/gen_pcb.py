@@ -5,13 +5,10 @@ Run with the system Python that ships KiCad's pcbnew module (KiCad 7.x):
 
     /usr/bin/python3 gen_pcb.py [--no-route]
 
---route exports a Specctra DSN, runs Freerouting (FREEROUTING_JAR env var,
-default /opt/freerouting.jar) and imports the result. Without it the board is
-saved with placement + ratsnest only.
+Tracks and vias come from netlist.ROUTES / netlist.VIAS (hand routed). With
+--no-route the board is saved with placement and ratsnest only.
 """
 import os
-
-
 import sys
 
 import pcbnew
@@ -146,11 +143,13 @@ def build_board():
     for fp in board.GetFootprints():
         if fp.GetReference() in ("J3", "C1", "J5", "J6", "J7"):
             fp.Reference().SetVisible(False)
-        if fp.GetReference() == "J4":
-            # GND pin is boxed in by tracks on F.Cu; connect it solidly
-            for pad in fp.Pads():
-                if pad.GetNumber() == "5":
-                    pad.SetZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+        # GND pins that tracks and neighbouring pads box in, so the pour can
+        # reach them from one side only: connect them solidly instead of
+        # through thermal spokes
+        solid = {"J4": ("5",), "J3": ("3", "4")}.get(fp.GetReference(), ())
+        for pad in fp.Pads():
+            if pad.GetNumber() in solid:
+                pad.SetZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
 
     add_outline(board)
     return board, nets
@@ -162,15 +161,15 @@ def silkscreen(board):
     add_text(board, "USB-C ^", sx, y0 + 1.2, 0.9)
     add_text(board, "ESP32-C3 SuperMini Plus", sx, 126.3, 0.8)
     add_text(board, "J3 PMS7003", 111.8, 102.4, 0.8)
-    add_text(board, "1", 111.9, 111.6, 0.8)
-    add_text(board, "C1", 101.8, 118.8, 0.8)
+    add_text(board, "1", 106.9, 104.0, 0.8)
+    add_text(board, "C1", 102.2, 123.0, 0.8)
     add_text(board, "PMS ALT", 122.0, 119.2, 0.8)
     add_text(board, "TX RX RST 5V G SET", 124.6, 110.35, 0.8, angle=270)
     add_text(board, "J5 SGP41", 144.2, 133.6, 0.8)
     add_text(board, "J6 SHT40", 132.7, 133.6, 0.8)
     add_text(board, "J7 I2C", 121.2, 133.6, 0.8)
     add_text(board, "SDA SCL G 3V3", 132.7, 138.3, 0.8)
-    add_text(board, "esp32-air-sensor carrier v0.2", 128.0, 124.4, 0.8,
+    add_text(board, "esp32-air-sensor carrier v0.3", 128.0, 124.4, 0.8,
              layer=pcbnew.B_SilkS)
     add_text(board, "github.com/uskanda/esp32-air-sensor", 128.0, 126.2,
              0.8, layer=pcbnew.B_SilkS)
