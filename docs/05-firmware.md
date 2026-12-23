@@ -1,6 +1,6 @@
 # 05 ファームウェア（ESPHome）
 
-`firmware/esphome/air-sensor.yaml`。ESPHome 2026.11 で `esphome config` による検証を通しています（警告なし）。ただし**ビルドと書き込みはまだ確かめていません**。
+`firmware/esphome/air-sensor.yaml`。ESPHome 2026.12.2 で `esphome config` による検証を通しています（警告なし）。**2026.12.0 以降が必要**です（`min_version` で指定。古い場合は `pip install -U esphome`）。ただし**ビルドと書き込みはまだ確かめていません**。
 
 ## 初回の書き込み
 
@@ -8,6 +8,7 @@
 cd firmware/esphome
 cp secrets.example.yaml secrets.yaml
 # wifi_ssid / wifi_password / fallback_password を記入
+# web_username / web_password（本体の Web ページのログイン）を記入
 # api_encryption_key は次で生成：
 python3 -c "import base64,os;print(base64.b64encode(os.urandom(32)).decode())"
 
@@ -24,11 +25,13 @@ esphome run air-sensor.yaml       # USB-C でつなぎ、シリアルポート�
 |---|---|---|
 | ネイティブ API | 暗号化キー必須 | 同じネットワーク内からの不正な接続を防ぐ |
 | OTA | 同じキーで暗号化 | 書き換えられるのはキーを持つ人だけ |
-| Web サーバー | 閲覧のみ（`ota: false`） | ブラウザーからの書き換えを無効にする |
+| Web サーバー | ログイン必須（ダイジェスト認証）、`ota: false` | Web ページからは値を見るだけでなく、**スイッチや LED の操作もできます**。そのため認証を付け、ファームウェアの書き換えは無効にしています |
 | フォールバック AP | パスワード必須 | Wi-Fi につながらないときに立ち上がる AP を勝手に使われないようにする |
 | ログ | USB-Serial/JTAG | UART を PMS 専用にし、ログはケーブル接続時のみ |
 
 `secrets.yaml` は `.gitignore` に入れてあります。
+
+Web ページは平文の HTTP です。ダイジェスト認証なのでパスワードそのものは流れませんが、表示内容や操作は同じネットワークから読み取れます。Home Assistant だけで使うなら、`web_server:` のブロックごと削除するのがいちばん安全です。
 
 ## エンティティ
 
@@ -73,4 +76,5 @@ automation:
 
 - エンティティ ID は `name` / `friendly_name` によって変わります。Home Assistant の画面で確かめてください。
 - Bambu Lab の連携（HACS の `ha-bambulab`）を入れると、印刷の状態と VOC / PM のグラフを並べて見られます。材料ごとの比較に便利です。
-- PM の読み取りは 60 秒間隔で、合間は ESPHome がセンサーをスリープさせています。長期間使わないときは `PMS7003 Fan` をオフにすれば完全に止められます。オンに戻してから 30 秒ほどは値が安定しません。
+- PM の読み取りは 60 秒間隔で、合間は ESPHome がセンサーをスリープさせています。長期間使わないときは `PMS7003 Fan` をオフにすれば完全に止められます。オフのあいだ、PM の各エンティティは**最後の値のまま**になります（「不明」にはなりません）。
+- `PMS7003 Fan` をオンに戻すと、35 秒後に読み取り要求を1回送り、通常の 60 秒周期に戻します。ESPHome の PMS ドライバーは、オフのあいだ届かないデータを待ち続ける作りで、タイムアウトがありません。センサーが受け身（パッシブ）モードのまま復帰した場合に値が止まったままになるのを防ぐための保険です（実機では未確認）。オンにした直後の最初の値は、安定前のものが出ることがあります。

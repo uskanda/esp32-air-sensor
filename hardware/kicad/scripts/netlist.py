@@ -36,10 +36,13 @@ PARTS = {
            "Connector_PinSocket_2.54mm", "PinSocket_1x08_P2.54mm_Vertical",
            (SUPERMINI_X, SUPERMINI_Y, 0)),
     # PMS7003 native connector (1.27 mm 2x5) - use a 2x5 1.27 mm F-F IDC ribbon.
-    # Rotated 180 deg: pin 1 is bottom-right, odd pins face J4.
+    # Not rotated: pin 1 is top-left, odd pins on the left (toward the board
+    # edge). This is the orientation of the PMS7003's own connector when the
+    # sensor lies in the case (connector face up, connector end away from the
+    # board), so a straight-through ribbon runs flat, without a twist or fold.
     "J3": ("Connector_Generic:Conn_02x05_Odd_Even", "PMS7003",
            "Connector_PinHeader_1.27mm", "PinHeader_2x05_P1.27mm_Vertical",
-           (110.0, 110.58, 180)),
+           (108.73, 105.5, 0)),
     # Alternative PMS connector (adapter boards / Dupont), pass-through of the
     # J2 -> J3 tracks. Order: TX(sensor) RX(sensor) RESET 5V GND SET
     "J4": ("Connector_Generic:Conn_01x06", "PMS_ALT",
@@ -56,9 +59,12 @@ PARTS = {
     "J7": ("Connector_Generic:Conn_01x04", "I2C_EXT",
            "Connector_PinHeader_2.54mm", "PinHeader_1x04_P2.54mm_Vertical",
            (125.0, 135.5, 270)),
-    # Decoupling
+    # Decoupling. C1 keeps clear of the IDC socket that plugs onto J3: the
+    # socket body is about 5.1 x 12 mm, i.e. 2.3 mm longer than the header at
+    # each end (its lower-left corner is near 106.8, 114.0), and the ribbon
+    # leaves it toward the left board edge.
     "C1": ("Device:C_Polarized", "100uF/10V",
-           "Capacitor_THT", "CP_Radial_D6.3mm_P2.50mm", (104.5, 114.0, 270)),
+           "Capacitor_THT", "CP_Radial_D6.3mm_P2.50mm", (104.5, 117.5, 270)),
     "C2": ("Device:C", "100nF",
            "Capacitor_THT", "C_Disc_D3.0mm_W1.6mm_P2.50mm", (115.5, 113.5, 180)),
     "C3": ("Device:C_Polarized", "10uF/10V",
@@ -131,20 +137,24 @@ SDA_BUS_Y, SCL_BUS_Y, V33_BUS_Y = 130.5, 132.5, 128.5
 ROUTES = [
     # +5V on B.Cu along the top edge: J1.1 -> C1, J3, C2, J4
     ("+5V", "B.Cu", W_PWR, [(145.0, 104.0), (145.0, 101.6), (106.5, 101.6),
-                            (106.5, 114.0), (104.5, 114.0)]),
-    ("+5V", "B.Cu", W_PWR, [(106.5, 110.58), (110.0, 110.58)]),
+                            (106.5, 117.5), (104.5, 117.5)]),
+    ("+5V", "B.Cu", W_PWR, [(106.5, 105.5), (110.0, 105.5)]),
     ("+5V", "B.Cu", W_PWR, [(119.0, 101.6), (119.0, 113.5), (115.5, 113.5)]),
     ("+5V", "B.Cu", W_PWR, [(119.0, 111.62), (122.0, 111.62)]),
-    # PMS signals on F.Cu: J2 -> J4 (pass-through) -> J3
-    ("PMS_TX", "F.Cu", W_SIG, [(129.76, 104.0), (113.5, 104.0),
-                               (113.5, 105.5), (110.0, 105.5)]),
-    ("PMS_RX", "F.Cu", W_SIG, [(129.76, 106.54), (115.0, 106.54),
-                               (115.0, 106.77), (110.0, 106.77)]),
-    ("PMS_RESET", "F.Cu", W_SIG, [(129.76, 109.08), (116.5, 109.08),
-                                  (116.5, 108.04), (110.0, 108.04)]),
-    ("PMS_SET", "F.Cu", W_SIG, [(129.76, 116.7), (107.0, 116.7),
-                                (107.0, 103.5), (108.73, 103.5),
-                                (108.73, 105.5)]),
+    # PMS signals on F.Cu: J2 -> J4 (pass-through) -> J3. TX / RX / RESET sit
+    # in J3's left column, so they loop over the top of J3 (nested, TX
+    # outermost); SET comes up from below into the bottom-right pin.
+    ("PMS_TX", "F.Cu", W_SIG, [(129.76, 104.0), (113.6, 104.0),
+                               (113.6, 102.6), (105.8, 102.6),
+                               (105.8, 110.58), (108.73, 110.58)]),
+    ("PMS_RX", "F.Cu", W_SIG, [(129.76, 106.54), (112.8, 106.54),
+                               (112.8, 103.4), (106.6, 103.4),
+                               (106.6, 109.31), (108.73, 109.31)]),
+    ("PMS_RESET", "F.Cu", W_SIG, [(129.76, 109.08), (112.0, 109.08),
+                                  (112.0, 104.2), (107.4, 104.2),
+                                  (107.4, 108.04), (108.73, 108.04)]),
+    ("PMS_SET", "F.Cu", W_SIG, [(129.76, 116.7), (111.3, 116.7),
+                                (111.3, 110.58), (110.0, 110.58)]),
     # +3V3 on F.Cu: J1.3 -> C4 -> C3 -> bus -> sensor headers / pull-ups
     ("+3V3", "F.Cu", W_PWR, [(145.0, 109.08), (151.5, 109.08), (151.5, 120.0)]),
     ("+3V3", "F.Cu", W_PWR, [(151.5, 120.0), (151.5, 126.0),

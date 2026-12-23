@@ -81,7 +81,7 @@ def main():
     sch.paper = PageSettings(paperSize="A4")
     sch.titleBlock = TitleBlock()
     sch.titleBlock.title = "esp32-air-sensor carrier board"
-    sch.titleBlock.revision = "0.2"
+    sch.titleBlock.revision = "0.3"
     sch.titleBlock.company = "github.com/uskanda/esp32-air-sensor"
     sch.titleBlock.comments = {
         1: "Generated from hardware/kicad/scripts/netlist.py - edit that file, not this one",
